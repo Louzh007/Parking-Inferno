@@ -365,7 +365,7 @@ export const GAME_LEVELS: GameLevel[] = [
       { kind: "yipai", idPrefix: "E", anchor: [9.45, 0, -1.125], count: 4, rotationY: -Math.PI / 2, spotWidth: 2.25 },
     ],
     propObstacles: [
-      { kind: "xuegaotong", position: [3, 0, 2] },
+      { kind: "xuegaotong", position: [3, 0, 1.28] },
       { kind: "xuegaotong", position: [-4, 0, 2] },
     ],
   },
