@@ -1,6 +1,6 @@
 // Physics and animation can emit transient sounds without updating the React tree.
 export type VehicleEvent =
-  | { type: "scene"; cue: "warning" | "wind" | "horn" | "spool" | "flyby" | "breach" | "splash" | "star" }
+  | { type: "scene"; cue: "warning" | "wallDrop" | "wind" | "horn" | "spool" | "flyby" | "breach" | "splash" | "star" }
   | { type: "console" }
   | { type: "contact"; speed: number; surface?: string }
   | { type: "part"; part: string; open: boolean; delay: number }

@@ -1,6 +1,7 @@
 import { deckDrift, iceSlip, iceSteering, jumpStep, lateralVelocity, rollingSpeed } from "../config/drivingChallenges";
 import { hitsBarrier } from "../config/parkingCollision";
 import { touchesRival } from "../config/garageRace";
+import { touchesCoastCar } from "../config/coastTraffic";
 import { createVehicleContacts, DAMAGE_SPEED } from "./parking/vehicleContacts";
 import { soundEvent } from "../audio/events";
 import { useCallback, useRef, useEffect, useLayoutEffect, useMemo } from "react";
@@ -56,6 +57,7 @@ const GameCar = ({
   keyPressed = undefined,
   enableSpaceJump = false,
   garageRace = /** @type {import("../config/garageRace").GarageRace | null} */ (null),
+  coastTraffic = /** @type {import("../config/coastTraffic").CoastTraffic | null} */ (null),
   challenge = { theme: "", clock: { current: 0 }, fatalHit: { current: false } },
   frozen = false,
   fixedEdge = 0,
@@ -117,7 +119,8 @@ const GameCar = ({
 
   const handleCollision = (event) => {
     const otherBody = event.other.rigidBody;
-    if (otherBody?.userData?.type === "ground" || otherBody?.userData?.type === "garage-rival") return;
+    const type = otherBody?.userData?.type;
+    if (type === "ground" || type === "garage-rival" || type === "coast-car") return;
     stopAtObstacle(otherBody?.userData, otherBody?.handle);
   };
 
@@ -675,6 +678,11 @@ const GameCar = ({
     } else if (garageRace?.pose && touchesRival({
       x: worldPos.current.x, z: worldPos.current.z, yaw: worldRotY.current,
     }, vehicle.footprint, garageRace.pose)) {
+      stopAtObstacle({ type: "parking-structure", part: "lixiangbaimo" });
+    } else if (coastTraffic && [coastTraffic.lead, coastTraffic.follow].some(car =>
+      bottom <= car.height && touchesCoastCar({
+        x: worldPos.current.x, z: worldPos.current.z, yaw: worldRotY.current,
+      }, vehicle.footprint, car))) {
       stopAtObstacle({ type: "parking-structure", part: "lixiangbaimo" });
     } else {
       lastBarrier.current = -1;

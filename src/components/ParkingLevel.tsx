@@ -36,6 +36,9 @@ import {
   type GameLevel,
 } from "../config/gameLevels";
 import { getVehicleConfig } from "../config/vehicles";
+import type { CoastCar, CoastTraffic } from "../config/coastTraffic";
+import type { DesertStar } from "../config/desertStar";
+import CoastCarBody from "./parking/coast/CoastCarBody";
 import { useDrivingEnvironment } from "../config/drivingEnvironment";
 import { wallMaterial } from "./parking/concreteMaterials";
 import DistrictLot from "./parking/DistrictLot";
@@ -93,6 +96,8 @@ const PARKED_CAR_DARK_RED_PAINT = "#793b33";
 // --- Props ---
 // =================================================================
 interface ParkingLevelProps {
+  movingStar?: DesertStar | null;
+  coastTraffic?: CoastTraffic | null;
   currentModel?: string;
   carRigidBodyRef: React.RefObject<RapierRigidBody | null>;
   wheelSpeedRef: React.RefObject<number>;
@@ -409,8 +414,9 @@ function PropObstacleBody({ config, half, hull, children, parkingSpot = false }:
 }
 
 function PassengerCarObstacle({
-  config, model = "sedan", paintColor = PARKED_CAR_NEUTRAL_PAINTS[2], spotSize,
+  config, model = "sedan", paintColor = PARKED_CAR_NEUTRAL_PAINTS[2], spotSize, departure,
 }: {
+  departure?: CoastCar;
   config: PropObstacleConfig;
   model?: string;
   paintColor?: string;
@@ -454,6 +460,9 @@ function PassengerCarObstacle({
     [car.hull, scale, heading],
   );
   const visual = useMemo(() => <primitive object={car.visual} />, [car]);
+  if (departure) {
+    return <CoastCarBody car={departure} visual={car.visual} scale={scale} hull={hull} />;
+  }
   return (
     <PropObstacleBody config={{ ...config, scale }} half={config.colliderHalfExtents ?? half}
       hull={config.colliderHalfExtents ? undefined : hull}
@@ -525,6 +534,8 @@ function ParkingGround({ theme }: { theme?: GameLevel["theme"] }) {
 // --- 主关卡组件 ---
 // =================================================================
 const ParkingLevel: React.FC<ParkingLevelProps> = ({
+  movingStar,
+  coastTraffic,
   currentModel = "xiaomi su7-action3",
   carRigidBodyRef,
   wheelSpeedRef,
@@ -731,6 +742,7 @@ const ParkingLevel: React.FC<ParkingLevelProps> = ({
         return (
           <PassengerCarObstacle
             key={spot.id}
+            departure={spot.id === "E-1" ? coastTraffic?.lead : spot.id === "P-12" ? coastTraffic?.follow : undefined}
             config={{ kind: "lixiangbaimo", position: spot.position, rotation: spot.rotation, mass: 1200 }}
             model={(levelConfig.theme === "iceland" && (spot.id === "A-1" || spot.id === "A-6")) ||
               (levelConfig.districtLot && spot.id === "C-4") ||
@@ -774,6 +786,7 @@ const ParkingLevel: React.FC<ParkingLevelProps> = ({
 
       {levelConfig.bonusStarPos && onCollectBonusStar && (
         <FloatingBonusStar
+          movingStar={movingStar}
           position={levelConfig.bonusStarPos}
           carRigidBodyRef={carRigidBodyRef}
           onCollect={onCollectBonusStar}

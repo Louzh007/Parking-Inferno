@@ -3,12 +3,14 @@ import { useFrame } from "@react-three/fiber";
 import type { RapierRigidBody } from "@react-three/rapier";
 import * as THREE from "three";
 import { soundEvent } from "../../audio/events";
+import type { DesertStar } from "../../config/desertStar";
 import {
   createStarCrystal, crystalVertex, crystalFragment, auraVertex, auraFragment,
   ringVertex, ringFragment, sparkleVertex, sparkleFragment,
 } from "./bonusStarEffects";
 
 interface FloatingBonusStarProps {
+  movingStar?: DesertStar | null;
   position: [number, number, number];
   carRigidBodyRef: RefObject<RapierRigidBody | null>;
   onCollect: () => void;
@@ -20,7 +22,7 @@ const PICKUP_RADIUS_SQ = 1.32 * 1.32;
 crystal.computeBoundingBox();
 const STAR_TOP = crystal.boundingBox!.max.y;
 
-export function FloatingBonusStar({ position, carRigidBodyRef, onCollect }: FloatingBonusStarProps) {
+export function FloatingBonusStar({ position, movingStar, carRigidBodyRef, onCollect }: FloatingBonusStarProps) {
   const [px, py, pz] = position;
   const root = useRef<THREE.Group>(null);
   const floating = useRef<THREE.Group>(null);
@@ -37,11 +39,12 @@ export function FloatingBonusStar({ position, carRigidBodyRef, onCollect }: Floa
     if (!root.current?.visible || !star.current || !floating.current) return;
     const dt = Math.min(delta, .05);
     const t = uniforms.time.value += dt;
-    const starY = py + .07 * Math.sin(t * 2.6);
+    if (movingStar) root.current.position.set(movingStar.x, 0, movingStar.z);
+    const starY = py + .07 * Math.sin(t * 2.6) + (movingStar?.lift ?? 0);
     const rb = carRigidBodyRef.current;
-    if (!collected.current && rb) {
+    if (!collected.current && rb && (!movingStar || movingStar.leg === 2)) {
       const pos = rb.translation();
-      const dx = pos.x - px, dz = pos.z - pz;
+      const dx = pos.x - (movingStar?.x ?? px), dz = pos.z - (movingStar?.z ?? pz);
       if (pos.y <= starY + STAR_TOP && dx * dx + dz * dz <= PICKUP_RADIUS_SQ) {
         collected.current = true;
         soundEvent({ type: "scene", cue: "star" });

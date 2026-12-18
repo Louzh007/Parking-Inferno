@@ -2,6 +2,8 @@ import { wallZones, deckNotice, flightContact, flightEvent, launchTriggerZ, runw
 import { outsideSpawn, updateCockpitPhase, type CockpitPhase } from "../config/gameScoring";
 import { hitsBarrier } from "../config/parkingCollision";
 import { advanceHoist, createHoists, roofBarriers } from "../config/roofLayout";
+import { advanceRoofDrop, createRoofDrop, roofDropZones, startRoofDrop } from "../config/roofDrop";
+import RoofDropWalls from "./parking/roof/RoofDropWalls";
 import { soundEvent } from "../audio/events";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
@@ -19,6 +21,8 @@ import { CockpitMirrorViews, type MirrorViewports } from "./CockpitMirrorViews";
 import { snowRails, garageBarriers } from "../config/northernLots";
 import { carrierBarriers } from "../config/carrierLayout";
 import { createGarageRace } from "../config/garageRace";
+import { advanceCoastTraffic, createCoastTraffic } from "../config/coastTraffic";
+import { advanceDesertStar, createDesertStar } from "../config/desertStar";
 import GarageRival from "./parking/garage/GarageRival";
 import { isScenicLot, type GameLevel } from "../config/gameLevels";
 import type { VehicleConfig } from "../config/vehicles";
@@ -27,6 +31,7 @@ import { prepareAsphalt } from "./parking/parkingAsphalt";
 
 // This module is imported at startup, before the intro covers the scene.
 prepareAsphalt();
+const roofAfterDrop = [...roofBarriers, ...roofDropZones];
 
 interface GamePhysicsSceneProps {
   running: boolean;
@@ -54,7 +59,7 @@ interface GamePhysicsSceneProps {
   onSceneReady: () => void;
   onScrape: () => void;
   onRaceLost: () => void;
-  onCollision: (damage: number, fatal?: boolean) => void;
+  onCollision: (damage: number, fatal?: boolean | "crushed") => void;
   onSyncWheelSpeed: (speed: number) => void;
   onExitGame: () => void;
   onParked: (parkedLevelIdx: number) => void;
@@ -103,11 +108,32 @@ export default function GamePhysicsScene({
   const notice = useRef("");
   // 每次重试由 resetKey 重建整个场景，切换车款则保留抢位进度。
   const [race] = useState(() => theme === "garage" && !isCustomGame ? createGarageRace() : null);
-  const endOnImpact = () => {
+  const [coastTraffic] = useState(() => theme === "coast" && !isCustomGame ? createCoastTraffic() : null);
+  const [movingStar] = useState(() => theme === "desert" && !isCustomGame && currentLevelConfig.bonusStarPos
+    ? createDesertStar(currentLevelConfig.bonusStarPos) : null);
+  const [drop] = useState(() => theme === "roof" && !isCustomGame ? createRoofDrop() : null);
+  const [wallsDown, setWallsDown] = useState(false);
+  const collectStar = () => {
+    if (!running || fatalHit.current) return;
+    if (drop && startRoofDrop(drop)) soundEvent({ type: "scene", cue: "warning" });
+    onCollectBonusStar?.();
+  };
+  // 玩家在 -0.5 提交本帧位姿，两辆出库车在 -0.3 更新刚体，物理步进在 -0.2。
+  useFrame((_, delta) => {
+    const car = gameCarRBRef.current;
+    if (!running || !coastTraffic || !car) return;
+    const { x, z } = car.nextTranslation();
+    const q = car.nextRotation();
+    const yaw = 2 * Math.atan2(q.y, q.w);
+    if (advanceCoastTraffic(coastTraffic, { x, z, yaw }, currentVehicle.footprint, Math.min(delta, .1))) {
+      soundEvent({ type: "scene", cue: "horn" });
+    }
+  }, -.4);
+  const endOnImpact = (fatal: true | "crushed" = true) => {
     fatalHit.current = true;
     onSyncWheelSpeed(0);
     soundEvent({ type: "contact", speed: .24, surface: "fence" });
-    onCollision(10, true);
+    onCollision(10, fatal);
   };
   useFrame((_, delta) => {
     if (!running || fatalHit.current) return;
@@ -160,17 +186,39 @@ export default function GamePhysicsScene({
       warningSource.current = source;
       if (source) soundEvent({ type: "scene", cue: gust ? "wind" : "warning" });
     }
-    const message = alert || laneHint || (gust ? "沙尘暴来袭，注意停车避让" : "");
+    const message = drop && drop.elapsed >= 0 && !drop.landed
+      ? "墙体即将落下，避开红区"
+      : alert || laneHint || (gust ? "沙尘暴来袭，注意停车避让" : "");
     if (message !== notice.current) {
       notice.current = message;
       onNotice(message);
     }
   }, -.6);
+  // 以本帧物理步进后的车身判定下砸。幸存时才将落墙接入通常的碰撞和雷达。
+  useFrame((_, delta) => {
+    const car = gameCarRBRef.current;
+    if (!running || fatalHit.current || !car || !drop || drop.elapsed < 0 || drop.elapsed >= 1.5) return;
+    const { x, y, z } = car.translation();
+    const q = car.rotation();
+    const yaw = 2 * Math.atan2(q.y, q.w);
+    const event = advanceRoofDrop(drop, Math.min(delta, .1), { x, y, z, yaw }, currentVehicle.footprint);
+    if (event === "crushed") return endOnImpact("crushed");
+    if (event === "landed") {
+      setWallsDown(true);
+      soundEvent({ type: "scene", cue: "wallDrop" });
+    }
+  }, -.1);
   // 在物理更新 (-0.2) 后、停车结算 (0) 前检查，首次出圈后无需再读车身位置。
-  useFrame(() => {
-    if (!running || cockpitPhase.current !== "starting") return;
-    const pos = gameCarRBRef.current?.translation();
-    if (pos && outsideSpawn(pos, currentLevelConfig.initialPos)) {
+  useFrame((_, delta) => {
+    const car = gameCarRBRef.current;
+    if (!running || !car || (!movingStar && cockpitPhase.current !== "starting")) return;
+    const pos = car.translation();
+    if (movingStar && movingStar.leg < 2) {
+      const q = car.rotation();
+      advanceDesertStar(movingStar, { x: pos.x, z: pos.z, yaw: 2 * Math.atan2(q.y, q.w) },
+        currentVehicle.footprint, delta);
+    }
+    if (cockpitPhase.current === "starting" && outsideSpawn(pos, currentLevelConfig.initialPos)) {
       cockpitPhase.current = updateCockpitPhase(cockpitPhase.current, drivingCameraMode === "cockpit", true);
     }
   }, -0.1);
@@ -178,11 +226,15 @@ export default function GamePhysicsScene({
   const fixedZones = currentLevelConfig.theme === "iceland" ? snowRails
     : currentLevelConfig.theme === "garage" ? garageBarriers
     : currentLevelConfig.theme === "carrier" ? carrierBarriers
-    : currentLevelConfig.theme === "roof" ? roofBarriers : undefined;
+    : currentLevelConfig.theme === "roof" ? (wallsDown ? roofAfterDrop : roofBarriers) : undefined;
   const barriers = useMemo(() => {
     const walls = wallZones(currentLevelConfig);
     return walls.length ? [...(fixedZones ?? []), ...walls] : fixedZones;
   }, [currentLevelConfig, fixedZones]);
+  // 海岸外护栏的内侧正好在 size/2。抢行后持续加速也不能穿过星星旁的护栏。
+  const boundary = currentLevelConfig.boundary;
+  const fixedEdge = boundary && coastTraffic ? boundary.size / 2
+    : boundary && theme === "roof" ? (boundary.size - (boundary.thickness ?? 0)) / 2 : Infinity;
   // 车辆在提交位姿前会被截停，墙体未必能收到 Rapier 的进入事件。
   const [hitWall, setHitWall] = useState<number | null>(null);
   useEffect(() => {
@@ -206,6 +258,7 @@ export default function GamePhysicsScene({
     <>
       <VehicleContact carRef={gameCarVisualRef} vehicle={currentVehicle} />
       <DrivingAtmosphere flight={flight} hoists={hoists} clock={clock} celebrating={celebrating} level={currentLevelConfig} carRef={gameCarVisualRef} />
+      {drop && <RoofDropWalls drop={drop} />}
       <Physics timeStep="vary" updatePriority={-0.2}>
         <GameCar
           key={`car-${currentModel}-${resetKey}`}
@@ -215,11 +268,11 @@ export default function GamePhysicsScene({
           enableSpaceJump={isSpaceJumpEnabled}
           challenge={{theme: theme ?? "city", clock, fatalHit}}
           garageRace={race}
+          coastTraffic={coastTraffic}
           frozen={!running}
           fixedZones={barriers}
           onBarrierHit={theme === "garage" ? flashWall : undefined}
-          fixedEdge={currentLevelConfig.theme === "roof" && currentLevelConfig.boundary
-            ? (currentLevelConfig.boundary.size - (currentLevelConfig.boundary.thickness ?? 0)) / 2 : Infinity}
+          fixedEdge={fixedEdge}
           health={health}
           onCollision={onCollision}
           onScrape={onScrape}
@@ -240,6 +293,8 @@ export default function GamePhysicsScene({
           wheelSpeedRef={wheelSpeedRef}
           levelIndex={levelIndex}
           levelConfigOverride={customLevelConfig ?? undefined}
+          coastTraffic={coastTraffic}
+          movingStar={movingStar}
           fixedZones={fixedZones}
           hitWall={hitWall}
           onWallHit={theme === "garage" ? setHitWall : undefined}
@@ -247,7 +302,7 @@ export default function GamePhysicsScene({
           onExitGame={onExitGame}
           onParked={onParked}
           onInitTarget={onInitTarget}
-          onCollectBonusStar={onCollectBonusStar}
+          onCollectBonusStar={onCollectBonusStar && collectStar}
         />
       </Physics>
 
@@ -271,6 +326,7 @@ export default function GamePhysicsScene({
             level={currentLevelConfig}
             targets={targetSpotId}
             bonusStarCollected={bonusStarCollected}
+            movingStar={movingStar}
             radar={radar}
             key={`reverse-display-${currentModel}-${resetKey}`}
             vehicle={currentVehicle}

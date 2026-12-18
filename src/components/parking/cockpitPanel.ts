@@ -2,6 +2,7 @@ import { scoreTitles } from "../../audio/score";
 import { expandParkingLayoutToSpots, type GameLevel } from "../../config/gameLevels";
 import type { Period } from "../../config/drivingEnvironment";
 import { median } from "../../config/districtMedian";
+import { roofDropZones } from "../../config/roofDrop";
 import { cards, CAMERA_HOLD_MS, type ScreenMode, type ScreenAction } from "./cockpitState";
 import { createAlbumArt } from "./albumArt";
 import { drawRadarCar } from "./radarCar";
@@ -30,8 +31,9 @@ function text(c: Context, value: string, x: number, y: number, size: number,
   c.fillText(value, x, y, max);
 }
 
-// Draw static bays once. The marker alone follows the car, north is -Z.
-export function createLotMap(level: GameLevel, targets: string, bonusStarCollected: boolean) {
+// Draw static bays once. Moving markers are drawn over the cached map, north is -Z.
+export function createLotMap(level: GameLevel, targets: string, bonusStarCollected: boolean,
+  movingStar?: { x: number; z: number } | null) {
   const map = document.createElement("canvas");
   map.width = 540;
   map.height = 540;
@@ -67,6 +69,10 @@ export function createLotMap(level: GameLevel, targets: string, bonusStarCollect
     }
   }
   for (const wall of level.walls) rect(wall.position, wall.args[0], wall.args[2], wall.rotation?.[1] ?? 0, "#bac6d1");
+  if (bonusStarCollected && level.theme === "roof" && level.id === 5) {
+    c.fillStyle = "#ff6655";
+    for (const [x, right, z, front] of roofDropZones) c.fillRect(x, z, right-x, front-z);
+  }
   for (const item of level.facilities ?? []) {
     if (item.kind === "fence" || item.kind === "barrier") {
       rect(item.position, item.width, item.depth ?? .23, item.rotationY ?? 0, "#bac6d1");
@@ -79,10 +85,11 @@ export function createLotMap(level: GameLevel, targets: string, bonusStarCollect
     if (!active) rect(spot.position, w*.77, d*.86, spot.rotation[1], "#2a425a");
     else text(c, "P", spot.position[0], spot.position[2], Math.min(w*1.05, d*.8), "#002f26");
   }
-  if (level.bonusStarPos && !bonusStarCollected) {
+  if (level.bonusStarPos && !bonusStarCollected && !movingStar) {
     text(c, "★", level.bonusStarPos[0], level.bonusStarPos[2], 1.45, "#ffd54a");
   }
-  return { map, scale, originalTitle: scoreTitles[level.theme ?? "city"] };
+  return { map, scale, originalTitle: scoreTitles[level.theme ?? "city"],
+    movingStar: level.bonusStarPos && !bonusStarCollected ? movingStar : null };
 }
 
 function drawRadar(c: Context, distances: number[], reverse: boolean, steering: number) {
@@ -121,10 +128,14 @@ type Lot = ReturnType<typeof createLotMap>;
 function drawMap(c: Context, lot: Lot, f: Frame, zoom: boolean) {
   c.save();
   const factor = zoom ? .9 : .49;
-  const x = f.x * lot.scale * factor, z = f.z * lot.scale * factor;
+  const scale = lot.scale * factor;
+  const x = f.x * scale, z = f.z * scale;
   if (zoom) c.translate(-x, -z);
   const width = lot.map.width * factor;
   c.drawImage(lot.map,-width/2,-width/2,width,width);
+  if (lot.movingStar) {
+    text(c, "★", lot.movingStar.x * scale, lot.movingStar.z * scale, 1.45 * scale, "#ffd54a");
+  }
   c.translate(x,z);
   c.rotate(-f.yaw);
   c.fillStyle = "#5adfff44";

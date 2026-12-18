@@ -4,9 +4,9 @@ export const scoreTitles: Record<LevelTheme, string> = {
   city: "Night Signal",
   coast: "樱花变奏",
   desert: "红岩口哨",
-  garage: "外滩茉莉",
+  garage: "恭喜发财五福来",
   roof: "塞纳河上",
-  iceland: "冰原长歌",
+  iceland: "冰原铃儿响",
   carrier: "弹射倒计时",
 };
 

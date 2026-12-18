@@ -154,7 +154,7 @@ function App() {
   const [winStarSummary, setWinStarSummary] = useState<WinStarSummary | null>(null);
   const levelIds = useMemo(() => GAME_LEVELS.map((l) => l.id), []);
   const [gameResult, setGameResult] = useState<"win" | "lose" | null>(null);
-  const [fatalHit, setFatalHit] = useState<"flightImpact" | "flight" | "hoist" | "garageRace" | null>(null);
+  const [fatalHit, setFatalHit] = useState<"flightImpact" | "flight" | "hoist" | "garageRace" | "crushed" | null>(null);
   // 只有战机撞击保留 600ms 接触画面，吊物碰撞立即显示结算。
   useEffect(() => {
     if (fatalHit !== "flightImpact") return;
@@ -303,7 +303,7 @@ function App() {
     setCollisionCount(collisionCountRef.current);
   }, []);
 
-  const handleCollision = (damage: number, fatal = false) => {
+  const handleCollision = (damage: number, fatal: boolean | "crushed" = false) => {
     if (gameEndedRef.current || gameResult) return;
     if (rivalClaimedRef.current && wallet <= 0) return;
 
@@ -313,7 +313,7 @@ function App() {
 
     recordContact();
     if (fatal) {
-      setFatalHit(theme === "roof" ? "hoist" : "flightImpact");
+      setFatalHit(fatal === "crushed" ? "crushed" : theme === "roof" ? "hoist" : "flightImpact");
       gameEndedRef.current = true;
       setGameResult("lose");
       return;
@@ -576,6 +576,7 @@ function App() {
             winText={currentLevelConfig.winText}
             loseText={currentLevelConfig.loseText}
             loseCause={fatalHit === "garageRace" ? "对方先进入通道" :
+              fatalHit === "crushed" ? "被落下的墙体砸中" :
               fatalHit === "hoist" ? "与吊物相撞" : fatalHit === "flight" ? "与战机相撞" : undefined}
             winSubText={currentLevelConfig.winSubText}
             loseSubText={currentLevelConfig.loseSubText}

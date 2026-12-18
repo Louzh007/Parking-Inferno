@@ -38,6 +38,7 @@ interface CockpitReverseDisplayProps {
   level: GameLevel;
   targets: string;
   bonusStarCollected: boolean;
+  movingStar?: { x: number; z: number } | null;
   radar: RefObject<ParkingRadar>;
 }
 
@@ -46,7 +47,7 @@ const HALF_HEIGHT = 2.8;
 const UI_INTERVAL = 1000 / 15;
 let previousMusicVolume = DEFAULT_AUDIO_SETTINGS.music;
 
-export function CockpitReverseDisplay({ vehicle, carVisualRef, wheelSpeedRef, level, targets, bonusStarCollected, radar }: CockpitReverseDisplayProps) {
+export function CockpitReverseDisplay({ vehicle, carVisualRef, wheelSpeedRef, level, targets, bonusStarCollected, movingStar, radar }: CockpitReverseDisplayProps) {
   const carPosition = useRef(new Vector3());
   const carRotation = useRef(new Quaternion());
   const cameraFocus = useRef(new Vector3());
@@ -56,8 +57,8 @@ export function CockpitReverseDisplay({ vehicle, carVisualRef, wheelSpeedRef, le
   const canvas = useThree(s => s.gl.domElement);
   const mainCamera = useThree(s => s.camera);
   const lot = useMemo(
-    () => createLotMap(level, targets, bonusStarCollected),
-    [level, targets, bonusStarCollected],
+    () => createLotMap(level, targets, bonusStarCollected, movingStar),
+    [level, targets, bonusStarCollected, movingStar],
   );
   const display = useMemo(() => {
     const corners = getCockpitDisplayCorners(vehicle.id);
@@ -188,8 +189,10 @@ export function CockpitReverseDisplay({ vehicle, carVisualRef, wheelSpeedRef, le
       const q = carRotation.current;
       const yaw = Math.atan2(2*(q.w*q.y-q.x*q.z), 1-2*(q.y*q.y+q.z*q.z));
       const scan = radar.current;
+      const star = mode === "home" || mode === "map" ? lot.movingStar : null;
       // No canvas repaint or texture upload when the dashboard is unchanged.
       const signature = [mode, music, muted, display.hover, gear, kmh, time, period, rain, targets, bonusStarCollected, Math.round(progress*100),
+        ...(star ? [Math.round(star.x*20), Math.round(star.z*20)] : []),
         Math.round(steering*50), scan.alerts?.map(d => Math.round(d*100)).join(","), ...scan.distances.map(d => Math.round(d*100)),
         ...(live ? [] : [Math.round(x*20), Math.round(z*20), Math.round(yaw*100)])].join("/");
       if (signature !== display.signature) {
