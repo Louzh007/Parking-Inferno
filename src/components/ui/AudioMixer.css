@@ -1,0 +1,117 @@
+.audio-controls {
+  --audio-accent: #a7e1ff;
+  color: #fffffff2;
+  font: 500 13px/1.4 "PingFang SC", "Segoe UI", sans-serif;
+}
+.audio-mixer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  pointer-events: auto;
+}
+.audio-mixer::before, .audio-panel--popover {
+  background: rgba(14, 13, 15, .64);
+  border: 1px solid #ffffff29;
+  box-shadow: inset 0 1px 0 #ffffff2e, 0 8px 24px #0005;
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+}
+.audio-mixer::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 99px; }
+.audio-controls button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 30px;
+  border-radius: 7px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.audio-mute-button[aria-pressed="true"] { color: #ffb2a1; background: #ff7c5b25; }
+.audio-controls button:hover { background-color: #ffffff20; }
+.audio-controls :focus-visible { outline: 2px solid var(--audio-accent); outline-offset: 1px; }
+.audio-panel--popover {
+  position: absolute;
+  width: min(284px, 100vw - 32px);
+  box-sizing: border-box;
+  padding: 12px 16px 16px;
+  max-height: calc(100dvh - 136px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 14px;
+  background-color: rgba(14, 13, 15, .79);
+}
+.audio-panel--embedded {
+  --audio-accent: #ffd18c;
+  border-top: 1px solid #ffffff26;
+  padding-top: 10px;
+}
+.audio-heading { display: flex; align-items: center; margin-bottom: 5px; gap: 8px; }
+.audio-heading h2 { font-size: 15px; font-weight: 600; }
+.audio-heading span { color: #ffb2a1; font-size: 12px; }
+.audio-heading-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.audio-heading .audio-mute-button { width: 30px; font-size: 17px; }
+.audio-heading .audio-reset { gap: 4px; font-size: 12px; color: #fffc; padding: 0 4px; }
+.audio-channel {
+  display: grid;
+  grid-template-columns: 16px 2.2em 1fr 34px;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.audio-channel svg { font-size: 16px; }
+.audio-channel span { font-size: 12px; font-weight: 600; color: var(--audio-accent); text-align: right; }
+.audio-channel input {
+  --fill: linear-gradient(90deg, color-mix(in srgb, var(--audio-accent) 78%, transparent), var(--audio-accent));
+  --track: var(--fill) left center / var(--volume) 100% no-repeat, #ffffff30;
+  --thumb-shadow: 0 1px 4px #0007, 0 0 0 1px #0002;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+.audio-channel input:is(:hover, :focus-visible, :active) {
+  --thumb-shadow: 0 1px 4px #0007, 0 0 0 5px color-mix(in srgb, var(--audio-accent) 18%, transparent);
+}
+.audio-channel input:active { cursor: grabbing; }
+.audio-channel input:active + span { color: #fff; }
+/* 保留原生滑条的触摸和键盘交互，轨道与滑块在两类浏览器中单独绘制。 */
+.audio-channel input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.audio-channel input::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.audio-channel input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  border: 3px solid var(--audio-accent);
+  background: #fff;
+  box-shadow: var(--thumb-shadow);
+}
+.audio-channel input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--audio-accent);
+  background: #fff;
+  box-shadow: var(--thumb-shadow);
+}

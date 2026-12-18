@@ -1,0 +1,98 @@
+.level-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 7900;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at 50% 54%, #301d15, #161317 46%, #0a0a0d 85%);
+  color: #fff7ed;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  transition: opacity .18s ease-out;
+  contain: strict;
+}
+.level-loading[data-leaving="true"] { opacity: 0; }
+.level-loading::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg,#ffc5910b 1px,transparent 1px),linear-gradient(#ffc5910b 1px,transparent 1px);
+  background-size: 54px 54px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse at center,black,transparent 78%);
+}
+.ll-stage { position: relative; text-align: center; width: min(92vw, 92vh, 620px); }
+.ll-kicker {
+  font: italic 800 clamp(13px, 2vh, 17px)/1.3 Arial,sans-serif;
+  letter-spacing: .2em;
+  color: #ffb959;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+.ll-kicker::before, .ll-kicker::after {
+  content: "";
+  width: 23px;
+  height: 10px;
+  transform: skewX(-26deg);
+  background: repeating-linear-gradient(90deg,#ffa340 0 4px,transparent 4px 8px);
+}
+.ll-name {
+  font-weight: 700;
+  font-size: clamp(24px,5vh,44px);
+  line-height: 1.35;
+  letter-spacing: .1em;
+  margin: 7px auto 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ll-drive {
+  /* Six identical spokes. Sixteen frames span one sixth of a revolution. */
+  --period: .32s;
+  /* Blender orthographic span 2.1, tyre radius 1. One cycle rolls 60°. */
+  --radius: calc(1em / 2.1);
+  --contact: calc(.5em - var(--radius));
+  position: relative;
+  font-size: min(16vw, 11.5vh, 83px);
+  width: 1em;
+  height: 1em;
+  margin: .18em auto .29em;
+}
+.ll-drive::before {
+  content: "";
+  position: absolute;
+  inset: -.22em -.44em -.08em;
+  background: radial-gradient(ellipse at 50% 54%, #de864e54, transparent 66%);
+}
+.ll-drive::after {
+  content: "";
+  position: absolute;
+  width: 1.9em;
+  height: .13em;
+  bottom: calc(var(--contact) - .065em);
+  left: -.45em;
+  background: radial-gradient(ellipse at center, #080609 4%, #080609bc 22%, transparent 66%);
+}
+.ll-wheel {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow: hidden;
+}
+.ll-wheel img {
+  display: block;
+  width: 1600%;
+  height: 100%;
+  max-width: none;
+  animation: ll-roll var(--period) steps(16) infinite;
+}
+.ll-status { font-size: 14px; letter-spacing: .22em; color: #ebd3bc; }
+.ll-status span { position: absolute; animation: ll-pulse .85s ease-in-out infinite alternate; }
+@keyframes ll-roll { to { transform: translate3d(-100%,0,0); } }
+@keyframes ll-pulse { from { opacity: .1; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .ll-wheel img, .ll-status span { animation: none; }
+}

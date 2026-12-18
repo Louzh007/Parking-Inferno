@@ -1,0 +1,53 @@
+.app-logo { display: flex; }
+
+.app-logo--burning > img {
+  position: relative;
+  z-index: 1;
+  animation: logoBadgeGlow 1.9s ease-in-out infinite alternate;
+  will-change: filter;
+}
+
+.app-logo--burning > span {
+  position: relative;
+  z-index: 1;
+  background-size: 100% 200% !important;
+  background-repeat: repeat-y !important;
+  animation: logoLavaFlow 2.8s linear infinite;
+}
+
+canvas.app-logo-fire-canvas {
+  position: absolute;
+  left: -16px;
+  top: -28px;
+  width: auto;
+  height: auto;
+  background: transparent !important;
+  background-color: transparent !important;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes logoLavaFlow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 100%;
+  }
+}
+
+@keyframes logoBadgeGlow {
+  0% {
+    filter: drop-shadow(0 0 4px rgba(255, 110, 28, 0.45));
+  }
+  100% {
+    filter: drop-shadow(0 0 9px rgba(255, 165, 55, 0.72));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-logo--burning > img,
+  .app-logo--burning > span {
+    animation: none;
+  }
+}

@@ -1,0 +1,344 @@
+.game-speed-meter {
+  --accent-main: #ff8c38;
+  --accent-glow: rgba(255, 112, 36, 0.72);
+  --accent-soft: rgba(255, 112, 36, 0.24);
+  position: fixed;
+  right: clamp(26px, 4.2vw, 82px);
+  bottom: clamp(42px, 5vh, 56px);
+  z-index: 1003;
+  box-sizing: border-box;
+  width: clamp(198px, 12vw, 232px);
+  aspect-ratio: 248 / 124;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+  color: #f6f7f9;
+  font-family: "DIN Alternate", "Segoe UI", "PingFang SC", sans-serif;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.52));
+}
+
+.game-speed-meter[data-gear="R"] {
+  --accent-main: #ff4a3d;
+  --accent-glow: rgba(255, 58, 46, 0.82);
+  --accent-soft: rgba(235, 42, 34, 0.28);
+}
+
+.game-speed-meter[data-gear="P"] {
+  --accent-main: #ff9c4a;
+  --accent-glow: rgba(255, 130, 48, 0.45);
+  --accent-soft: rgba(255, 130, 48, 0.14);
+}
+
+/* 与 248x124 机甲 SVG 严丝合缝的毛玻璃裁切基底 */
+.game-speed-glass-bg {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    6.85% 4.44%,
+    35.48% 4.44%,
+    38.31% 8.47%,
+    61.69% 8.47%,
+    64.52% 4.44%,
+    93.15% 4.44%,
+    96.98% 12.1%,
+    96.98% 31.05%,
+    98.59% 35.08%,
+    98.59% 64.92%,
+    96.98% 68.95%,
+    96.98% 87.9%,
+    93.15% 95.56%,
+    72.58% 95.56%,
+    69.76% 91.53%,
+    30.24% 91.53%,
+    27.42% 95.56%,
+    6.85% 95.56%,
+    3.02% 87.9%,
+    3.02% 68.95%,
+    1.41% 64.92%,
+    1.41% 35.08%,
+    3.02% 31.05%,
+    3.02% 12.1%
+  );
+  background:
+    radial-gradient(ellipse 52% 45% at 18% 42%, var(--accent-soft), transparent 72%),
+    radial-gradient(ellipse 46% 32% at 62% 98%, var(--accent-soft), transparent 72%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 36%, rgba(16, 15, 18, 0.02) 36.5%, rgba(12, 12, 15, 0.22) 100%),
+    rgba(18, 17, 20, 0.62);
+  backdrop-filter: blur(15px) saturate(140%);
+  -webkit-backdrop-filter: blur(15px) saturate(140%);
+}
+
+.game-speed-frame-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.game-speed-edge-glow {
+  transition: opacity 0.2s ease, stroke 0.2s ease, fill 0.2s ease;
+}
+
+/* 使用 cqw 容器单位与 248x124 SVG 严格等比锁定，任何屏幕下永不越界 */
+.game-speed-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 6.2cqw 8cqw 6.2cqw 8cqw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.game-speed-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+
+.game-speed-gear-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqw;
+  flex-shrink: 0;
+}
+
+.game-speed-gear-title {
+  font-size: 3.3cqw;
+  font-weight: 600;
+  letter-spacing: 0.45cqw;
+  color: rgba(255, 255, 255, 0.64);
+  line-height: 1;
+}
+
+/* 机甲切角档位徽章 */
+.game-speed-gear-box {
+  position: relative;
+  width: 15.6cqw;
+  height: 13.4cqw;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(22% 0%, 100% 0%, 100% 78%, 78% 100%, 0% 100%, 0% 22%);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(30, 30, 36, 0.65));
+  transition: background 0.18s ease;
+}
+
+.game-speed-gear-box::before {
+  content: "";
+  position: absolute;
+  inset: 0.65cqw;
+  clip-path: polygon(21% 0%, 100% 0%, 100% 79%, 79% 100%, 0% 100%, 0% 21%);
+  background: linear-gradient(160deg, rgba(38, 39, 44, 0.88), rgba(18, 19, 23, 0.94));
+  z-index: 0;
+  transition: background 0.18s ease;
+}
+
+.game-speed-gear-box-wrap {
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.12));
+  transition: filter 0.18s ease;
+}
+
+.game-speed-meter[data-gear="R"] .game-speed-gear-box-wrap {
+  filter: drop-shadow(0 0 9px rgba(255, 58, 44, 0.72));
+}
+
+.game-speed-meter[data-gear="R"] .game-speed-gear-box {
+  background: linear-gradient(145deg, #ff7b6e 0%, #dc2626 55%, #ff5a4c 100%);
+}
+
+.game-speed-meter[data-gear="R"] .game-speed-gear-box::before {
+  background: linear-gradient(155deg, rgba(165, 24, 24, 0.92), rgba(88, 14, 16, 0.95));
+}
+
+.game-speed-meter[data-gear="D"] .game-speed-gear-box-wrap {
+  filter: drop-shadow(0 0 9px rgba(255, 142, 42, 0.62));
+}
+
+.game-speed-meter[data-gear="D"] .game-speed-gear-box {
+  background: linear-gradient(145deg, #ffd18c 0%, #ea741e 55%, #ffb45c 100%);
+}
+
+.game-speed-meter[data-gear="D"] .game-speed-gear-box::before {
+  background: linear-gradient(155deg, rgba(140, 62, 16, 0.9), rgba(66, 28, 10, 0.94));
+}
+
+.game-speed-gear-letter {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding-right: 0.08em;
+  font-size: 8.6cqw;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+.game-speed-gear-strip {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  font-size: 3.1cqw;
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 0.3cqw;
+}
+
+.game-speed-gear-strip span {
+  color: rgba(255, 255, 255, 0.36);
+  transition: color 0.16s ease, text-shadow 0.16s ease;
+}
+
+.game-speed-gear-strip i {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.game-speed-meter[data-gear="P"] .game-speed-gear-strip [data-g="P"] {
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+}
+
+.game-speed-meter[data-gear="R"] .game-speed-gear-strip [data-g="R"] {
+  color: #ff7e74;
+  text-shadow: 0 0 6px rgba(255, 72, 60, 0.9);
+}
+
+.game-speed-meter[data-gear="N"] .game-speed-gear-strip [data-g="N"] {
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+}
+
+.game-speed-meter[data-gear="D"] .game-speed-gear-strip [data-g="D"] {
+  color: #ffd088;
+  text-shadow: 0 0 6px rgba(255, 160, 56, 0.85);
+}
+
+/* 右侧大号斜体速度读数（右侧预留 padding 扩展 background-clip 裁切框，防止斜体右上角被截断） */
+.game-speed-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 1.4cqw;
+  padding-bottom: 1.6cqw;
+  padding-right: 0.4cqw;
+  min-width: 0;
+}
+
+.game-speed-value {
+  display: inline-block;
+  padding: 0.04em 0.18em 0.04em 0.03em;
+  margin-right: -0.08em;
+  font-size: 16cqw;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 0.96;
+  letter-spacing: -0.3cqw;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #ffffff 15%, #dfe4ea 78%, #b9c1cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+}
+
+.game-speed-unit {
+  display: inline-block;
+  padding-right: 0.1em;
+  font-size: 4.4cqw;
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.15cqw;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* 底部 20 段倾斜阶梯能量条 + 刻度标尺 */
+.game-speed-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3cqw;
+}
+
+.game-speed-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.1cqw;
+  height: 7.4cqw;
+  padding: 0 0.8cqw;
+}
+
+.game-speed-bar {
+  flex: 1;
+  border-radius: 0.55cqw;
+  transform: skewX(-15deg);
+  background: rgba(255, 255, 255, 0.11);
+  border: 0.5px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.07s ease, box-shadow 0.07s ease, border-color 0.07s ease;
+}
+
+/* 能量柱亮起态：从左到右 金黄 -> 暖琥珀 -> 炽橙 -> 熔岩赤红，顶格额外白热高亮 */
+.game-speed-bar[data-lit="1"] {
+  background: linear-gradient(180deg, var(--bar-top), var(--bar-bot));
+  border-color: rgba(255, 240, 210, 0.35);
+  box-shadow: 0 0 7px var(--bar-glow);
+}
+
+.game-speed-bar[data-peak="1"] {
+  border-color: rgba(255, 248, 232, 0.82);
+  box-shadow:
+    0 0 10px var(--bar-glow),
+    0 0 4px rgba(255, 240, 210, 0.65);
+}
+
+.game-speed-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.8cqw;
+  font-size: 3.3cqw;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-speed-scale-dots {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0 1.4cqw;
+}
+
+.game-speed-scale-dots i {
+  width: 0.75cqw;
+  height: 0.75cqw;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@media (max-width: 700px) {
+  .game-speed-meter {
+    right: 14px;
+    bottom: 66px;
+    width: 172px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-speed-edge-glow,
+  .game-speed-gear-box,
+  .game-speed-gear-box::before,
+  .game-speed-gear-box-wrap,
+  .game-speed-gear-strip span,
+  .game-speed-bar {
+    transition: none;
+  }
+}

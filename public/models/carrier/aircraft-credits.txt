@@ -1,0 +1,10 @@
+Decorative aircraft for the flight-deck parking level
+
+flightline.glb
+Two models adapted from the project-supplied LowPoly1.glb collection.
+Rebuilt for static display with simplified geometry, custom colors and baked
+ambient occlusion. No redistribution license was supplied with the GLB.
+
+zhishengji.glb
+Original helicopter model by the project creator. Adapted for the game with
+a baked paint scheme, new glass and body materials, and skid contact shading.

@@ -1,0 +1,1180 @@
+.game-mode {
+  --game-hud-top: clamp(24px, 4.12vh, 43px);
+  --game-hud-bottom: clamp(48px, 5.4vh, 58px);
+}
+.game-hud-heading {
+  position: fixed;
+  top: var(--game-hud-top, 43px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1600;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.96);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(14, 13, 15, 0.52);
+  backdrop-filter: blur(15px) saturate(145%);
+  -webkit-backdrop-filter: blur(15px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 8px 24px rgba(0, 0, 0, 0.42);
+  font: 600 18px/24px "PingFang SC", "Segoe UI", sans-serif;
+  letter-spacing: 0.6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: box-shadow .25s, border-color .25s, background .25s, color .25s;
+}
+.game-hud-level { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 16px; color: rgba(255, 255, 255, 0.78); }
+.game-hud-level strong { font-weight: 600; color: rgba(255, 255, 255, 0.94); }
+.game-hud-divider { width: 1px; height: 15px; background: rgba(255, 255, 255, 0.18); flex-shrink: 0; }
+.game-hud-timer { min-width: 5ch; text-align: center; }
+.game-hud-timer--warning {
+  border-color: rgba(255, 200, 130, 0.48);
+  background: rgba(24, 15, 10, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 215, 165, 0.28),
+    inset 0 -10px 18px -6px rgba(255, 128, 30, 0.48),
+    0 8px 24px rgba(180, 75, 10, 0.28);
+}
+.game-hud-timer--critical {
+  border-color: rgba(255, 118, 118, 0.55);
+  background: rgba(26, 10, 12, 0.60);
+  color: #ffd6d6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 175, 175, 0.3),
+    inset 0 -10px 18px -6px rgba(220, 38, 38, 0.55),
+    0 8px 24px rgba(185, 28, 28, 0.32);
+}
+.game-hud-stats {
+  position: fixed;
+  bottom: clamp(42px, 8.1vh, 85px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 1.98vw, 38px);
+  z-index: 1500;
+  pointer-events: none;
+  color: #fff;
+  font: 400 16px/25px "PingFang SC", "Segoe UI", sans-serif;
+  text-shadow: 0 1px 3px #0005;
+  white-space: nowrap;
+}
+.game-hud-stat { display: flex; align-items: center; gap: clamp(8px, .625vw, 12px); }
+.game-hud-stat strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.game-hud-stat-label { display: flex; align-items: center; gap: 4px; }
+.game-hud-stat-label img, .game-hud-stars img { width: clamp(16px, 1.042vw, 20px); height: clamp(16px, 1.042vw, 20px); object-fit: contain; }
+.game-hud-stars { display: flex; align-items: center; gap: 4px; }
+.game-hud-collision-warning {
+  color: #ff7373;
+  display: inline-block;
+  animation: hud-stat-bump 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+.game-hud-bonus-collected { color: #ffd54a; }
+.game-hud-wallet-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.game-hud-wallet-value {
+  display: inline-block;
+  transition: color 0.18s ease, text-shadow 0.18s ease;
+}
+.game-hud-wallet-wrap.is-deducting .game-hud-wallet-value {
+  color: #ff6259;
+  text-shadow: 0 0 12px rgba(255, 76, 62, 0.72);
+  animation: hud-wallet-hit 0.42s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+.game-hud-wallet-delta {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  font: 700 13px/1 "DIN Alternate", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #ff6b61;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.82), 0 0 10px rgba(255, 72, 58, 0.65);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: hud-wallet-float-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes hud-wallet-hit {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.14) translateX(-1.5px); }
+  55% { transform: scale(1.06) translateX(1.5px); }
+  100% { transform: scale(1) translateX(0); }
+}
+@keyframes hud-stat-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes hud-wallet-float-up {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.86); }
+  18% { opacity: 1; transform: translate(-50%, -2px) scale(1.06); }
+  75% { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -26px) scale(0.95); }
+}
+@keyframes hud-wallet-float-down {
+  0% { opacity: 0; transform: translate(-50%, -4px) scale(0.86); }
+  18% { opacity: 1; transform: translate(-50%, 3px) scale(1.06); }
+  75% { opacity: 1; transform: translate(-50%, 16px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, 24px) scale(0.95); }
+}
+/* Reuse the existing logo, key layers and animated speedometer assets. */
+.game-mode .app-logo { left: clamp(24px, 4.27vw, 82px) !important; top: var(--game-hud-top) !important; gap: clamp(14px, 1.3vw, 25px) !important; height: 39px; }
+.game-mode .app-logo > img { width: clamp(32px, 2.083vw, 40px) !important; height: clamp(32px, 2.135vw, 41px) !important; }
+.game-mode .app-logo > span { font-size: clamp(20px, 1.458vw, 28px) !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+.game-mode #Control_f_game { left: clamp(28px, 5.2vw, 100px); bottom: var(--game-hud-bottom); }
+.game-mode .game-key-wrapper { width: clamp(40px, 2.45vw, 47px); height: clamp(40px, 2.45vw, 47px); }
+.game-mode .game-key-wrapper--space { width: clamp(92px, 5.4vw, 104px); min-width: clamp(92px, 5.4vw, 104px); margin-left: clamp(8px, 0.55vw, 10px); }
+.game-mode .wasd-stack, .game-mode .wasd-row { gap: clamp(6px, .42vw, 8px); }
+.game-mode .key-text { font-size: clamp(14px, .88vw, 17px); }
+.game-mode #speedanimation { right: 5% !important; bottom: 0 !important; pointer-events: none; }
+@media (max-width: 1050px) {
+  .game-hud-heading { top: calc(var(--game-hud-top) + 53px); }
+}
+@media (max-width: 700px) {
+  .game-mode .app-logo { left: 16px !important; gap: 8px !important; height: 36px; }
+  .game-mode .app-logo > img { width: 28px !important; height: 28px !important; }
+  .game-mode .app-logo > span { font-size: 16px !important; }
+ .game-mode #Control_f_game { left: 24px; bottom: 70px; }
+  .game-mode #speedanimation { right: 16px !important; bottom: 25px !important; transform: scale(.8); transform-origin: bottom right; }
+}
+@media (max-width: 450px) {
+  .game-mode .app-logo { gap: 6px !important; }
+  .game-mode .app-logo > span { font-size: 14px !important; }
+  .game-mode .app-logo > img { width: 24px !important; height: 24px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-hud-heading,
+  .game-result-panel,
+  .game-result-levels {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* =========================================================================
+   结算弹窗（成功 / 失败）—— 纯前端机甲切角 + 网格毛玻璃 + 霓虹护角装甲
+   ========================================================================= */
+
+@keyframes gameResultFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gameResultCardPop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.game-result-overlay {
+  --gr-accent: #35eba2;
+  --gr-accent-bright: #7effcb;
+  --gr-accent-rgb: 53, 235, 162;
+  --gr-border-color: rgba(62, 242, 168, 0.72);
+  --gr-grid-line: rgba(58, 245, 168, 0.03);
+  --gr-glass-sheen: linear-gradient(
+    118deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.03) 38%,
+    rgba(12, 18, 18, 0.02) 38.6%,
+    rgba(8, 14, 15, 0.14) 100%
+  );
+  --gr-glass-bg: linear-gradient(
+    180deg,
+    rgba(8, 28, 23, 0.38) 0%,
+    rgba(6, 16, 16, 0.46) 52%,
+    rgba(8, 25, 21, 0.42) 100%
+  );
+  --gr-top-glow: radial-gradient(
+    ellipse 70% 42% at 50% 18%,
+    rgba(46, 238, 158, 0.2) 0%,
+    rgba(24, 150, 102, 0.05) 55%,
+    transparent 76%
+  );
+  --gr-sub-bg: rgba(14, 58, 44, 0.24);
+  --gr-sub-border: rgba(64, 242, 168, 0.28);
+  --gr-sub-text: #6df7bf;
+  --gr-sub-quote: rgba(109, 247, 191, 0.62);
+  --gr-title-color: #f5fffb;
+  --gr-title-shadow:
+    0 0 12px rgba(62, 252, 172, 0.78),
+    0 0 28px rgba(30, 220, 142, 0.46),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  --gr-card-bar: #3df2ac;
+  --gr-card-icon: #48f3b3;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  box-sizing: border-box;
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(5, 9, 13, 0.16) 0%,
+    rgba(3, 6, 9, 0.5) 100%
+  );
+  font-family: "PingFang SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+.game-result-overlay--lose {
+  --gr-accent: #ff5c2b;
+  --gr-accent-bright: #ffa17a;
+  --gr-accent-rgb: 255, 92, 43;
+  --gr-border-color: rgba(255, 96, 52, 0.76);
+  --gr-grid-line: rgba(255, 94, 58, 0.03);
+  --gr-glass-bg: linear-gradient(
+    180deg,
+    rgba(30, 12, 13, 0.4) 0%,
+    rgba(16, 9, 12, 0.48) 52%,
+    rgba(25, 10, 12, 0.44) 100%
+  );
+  --gr-top-glow: radial-gradient(
+    ellipse 70% 40% at 50% 20%,
+    rgba(255, 76, 42, 0.19) 0%,
+    rgba(180, 38, 22, 0.05) 55%,
+    transparent 76%
+  );
+  --gr-sub-bg: rgba(66, 20, 19, 0.26);
+  --gr-sub-border: rgba(255, 98, 72, 0.28);
+  --gr-sub-text: #ff8870;
+  --gr-sub-quote: rgba(255, 136, 112, 0.62);
+  --gr-title-color: #fff6f3;
+  --gr-title-shadow:
+    0 0 12px rgba(255, 92, 50, 0.82),
+    0 0 28px rgba(240, 52, 24, 0.48),
+    0 2px 6px rgba(0, 0, 0, 0.45);
+  --gr-card-bar: #ff8a36;
+  --gr-card-icon: #ff943a;
+}
+
+.game-result-stack {
+  width: min(532px, 93vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 主机甲结算面板（祖先链零 filter/opacity/animation，确保子层 backdrop-filter 100% 直接模糊底层画面） */
+.game-result-panel {
+  --gr-cut: 18px;
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 独立外发光投影层 */
+.game-result-panel::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  box-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.58),
+    0 0 28px rgba(var(--gr-accent-rgb), 0.22);
+}
+
+/* 纯净毛玻璃叶子节点（无 overflow/mask 子元素干扰合成器采样） */
+.game-result-glass {
+  position: absolute;
+  inset: 1px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(
+    17.5px 0,
+    calc(100% - 17.5px) 0,
+    100% 17.5px,
+    100% calc(100% - 17.5px),
+    calc(100% - 17.5px) 100%,
+    17.5px 100%,
+    0 calc(100% - 17.5px),
+    0 17.5px
+  );
+  background: var(--gr-glass-sheen), var(--gr-top-glow), var(--gr-glass-bg);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+}
+
+/* 独立科技坐标细网格与内装饰线层 */
+.game-result-grid-tex {
+  position: absolute;
+  inset: 1.5px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(
+    17px 0,
+    calc(100% - 17px) 0,
+    100% 17px,
+    100% calc(100% - 17px),
+    calc(100% - 17px) 100%,
+    17px 100%,
+    0 calc(100% - 17px),
+    0 17px
+  );
+  background-image:
+    linear-gradient(to right, var(--gr-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--gr-grid-line) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: center center;
+}
+
+.game-result-grid-tex::after {
+  content: "";
+  position: absolute;
+  inset: 5.5px;
+  border: 1px solid rgba(var(--gr-accent-rgb), 0.13);
+  clip-path: polygon(
+    13px 0,
+    calc(100% - 13px) 0,
+    100% 13px,
+    100% calc(100% - 13px),
+    calc(100% - 13px) 100%,
+    13px 100%,
+    0 calc(100% - 13px),
+    0 13px
+  );
+}
+
+/* 1.5px 中空发光切角外框环（中心完全镂空，零遮挡底层透光） */
+.game-result-frame-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px,
+    18px 0,
+    18.6px 1.5px,
+    1.5px 18.6px,
+    1.5px calc(100% - 18.6px),
+    18.6px calc(100% - 1.5px),
+    calc(100% - 18.6px) calc(100% - 1.5px),
+    calc(100% - 1.5px) calc(100% - 18.6px),
+    calc(100% - 1.5px) 18.6px,
+    calc(100% - 18.6px) 1.5px,
+    18.6px 1.5px
+  );
+  background: linear-gradient(
+    180deg,
+    var(--gr-accent-bright) 0%,
+    var(--gr-border-color) 28%,
+    rgba(var(--gr-accent-rgb), 0.5) 50%,
+    var(--gr-border-color) 74%,
+    var(--gr-accent-bright) 100%
+  );
+}
+
+/* 四角发光机甲护角装甲 SVG */
+.game-result-corner {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.game-result-corner--tl {
+  top: -10px;
+  left: -10px;
+}
+
+.game-result-corner--tr {
+  top: -10px;
+  right: -10px;
+  transform: scaleX(-1);
+}
+
+.game-result-corner--bl {
+  bottom: -10px;
+  left: -10px;
+  transform: scaleY(-1);
+}
+
+.game-result-corner--br {
+  bottom: -10px;
+  right: -10px;
+  transform: scale(-1, -1);
+}
+
+/* 面板内容主体 */
+.game-result-body {
+  position: relative;
+  z-index: 2;
+  padding: 28px 34px 30px;
+  animation: gameResultCardPop 0.2s ease-out;
+}
+
+.game-result-overlay--lose .game-result-body {
+  padding-top: 40px;
+}
+
+/* 顶部成就按关卡累计，评分卡只反映本局。 */
+.game-result-achievements-label {
+  margin-bottom: 6px;
+  text-align: center;
+  color: #ffe285;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-result-hero-stars {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 22px;
+  margin-bottom: 12px;
+}
+
+.game-result-star-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.game-result-hero-star {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.game-result-hero-star--lit {
+  filter: drop-shadow(0 3px 10px rgba(255, 196, 38, 0.55));
+}
+
+.game-result-star-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: rgba(255, 255, 255, 0.44);
+  line-height: 1.2;
+}
+
+.game-result-star-goal--lit .game-result-star-tag {
+  color: #ffe285;
+  text-shadow: 0 0 8px rgba(255, 200, 56, 0.35);
+}
+
+.game-result-star-new {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(56, 240, 166, 0.22);
+  border: 1px solid rgba(94, 250, 186, 0.55);
+  color: #7effcb;
+  letter-spacing: 0.3px;
+}
+
+/* 主标题 */
+.game-result-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(26px, 2.5vw, 35px);
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: 1.5px;
+  color: var(--gr-title-color);
+  text-shadow: var(--gr-title-shadow);
+}
+
+/* 副标题引用横幅 『 ... 』 */
+.game-result-subtitle {
+  position: relative;
+  margin: 14px 0 18px;
+  padding: 9px 26px;
+  border-radius: 6px;
+  border: 1px solid var(--gr-sub-border);
+  background: var(--gr-sub-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+.game-result-quote {
+  position: absolute;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--gr-sub-quote);
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.game-result-quote--open {
+  top: 8px;
+  left: 10px;
+}
+
+.game-result-quote--close {
+  right: 10px;
+  bottom: 8px;
+}
+
+.game-result-subtitle-text {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.3px;
+  color: var(--gr-sub-text);
+  text-align: center;
+}
+
+/* 2x2 数据仪表盘网格 */
+.game-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.game-result-card {
+  --card-icon-color: var(--gr-card-icon);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: linear-gradient(
+    145deg,
+    rgba(36, 50, 54, 0.24) 0%,
+    rgba(14, 21, 25, 0.34) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 14px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+  box-sizing: border-box;
+  min-height: 72px;
+}
+
+.game-result-overlay--lose .game-result-card {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 38, 44, 0.26) 0%,
+    rgba(16, 15, 20, 0.36) 100%
+  );
+}
+
+/* 失败主因高亮警示卡（超时 00:00 或钱包归零） */
+.game-result-card--danger {
+  --card-icon-color: #ff4757;
+  border-color: rgba(255, 78, 90, 0.4);
+  background: linear-gradient(
+    145deg,
+    rgba(86, 18, 26, 0.34) 0%,
+    rgba(38, 10, 15, 0.46) 100%
+  ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 145, 152, 0.18),
+    inset 0 0 22px rgba(255, 52, 68, 0.12),
+    0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.game-result-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-result-card-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(224, 234, 238, 0.8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  letter-spacing: 0.3px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-result-card-value {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+.game-result-card--danger .game-result-card-value {
+  color: #ff4757;
+  text-shadow: 0 0 14px rgba(255, 68, 84, 0.45);
+}
+
+.game-result-card-unit {
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* 评分文字或失败原因文字 */
+.game-result-card-value--text {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+/* 复用项目原有 PNG 图标并赋予纯净霓虹着色与辉光 */
+.game-result-mask-icon {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  background-color: var(--card-icon-color);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  filter: drop-shadow(0 0 8px rgba(var(--gr-accent-rgb), 0.35));
+}
+
+.game-result-card--danger .game-result-mask-icon {
+  filter: drop-shadow(0 0 8px rgba(255, 71, 87, 0.5));
+}
+
+.game-result-svg-badge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--card-icon-color);
+  filter: drop-shadow(0 0 8px rgba(var(--gr-accent-rgb), 0.35));
+}
+
+/* 底部双机甲切角按钮区 */
+.game-result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.game-result-btn {
+  position: relative;
+  height: 48px;
+  padding: 0 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #f3f7f8;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: transform 0.14s ease, filter 0.18s ease;
+  user-select: none;
+}
+
+.game-result-btn:hover {
+  filter: brightness(1.09);
+  transform: translateY(-1px);
+}
+
+.game-result-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.game-result-btn--primary-win {
+  filter: drop-shadow(0 6px 18px rgba(38, 228, 154, 0.36));
+}
+
+.game-result-btn--primary-win:hover {
+  filter: brightness(1.08) drop-shadow(0 8px 22px rgba(46, 240, 164, 0.5));
+}
+
+.game-result-btn--primary-lose {
+  filter: drop-shadow(0 6px 18px rgba(255, 78, 38, 0.4));
+}
+
+.game-result-btn--primary-lose:hover {
+  filter: brightness(1.08) drop-shadow(0 8px 22px rgba(255, 92, 48, 0.54));
+}
+
+.game-result-btn-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.game-result-btn-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 20, 14, 0.45);
+}
+
+/* 关卡选择展开抽屉（4 + 3 规整卡片排版，带完整八边形闭合切角外框） */
+.game-result-levels {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.game-result-levels::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+}
+
+.game-result-levels-glass {
+  position: absolute;
+  inset: 1px;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: polygon(
+    11.5px 0,
+    calc(100% - 11.5px) 0,
+    100% 11.5px,
+    100% calc(100% - 11.5px),
+    calc(100% - 11.5px) 100%,
+    11.5px 100%,
+    0 calc(100% - 11.5px),
+    0 11.5px
+  );
+  background: rgba(10, 16, 20, 0.5);
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+}
+
+/* 1.2px 八边形中空闭合边框环，确保四角 45° 斜切边也有完整连续亮线 */
+.game-result-levels-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  clip-path: polygon(
+    12px 0,
+    calc(100% - 12px) 0,
+    100% 12px,
+    100% calc(100% - 12px),
+    calc(100% - 12px) 100%,
+    12px 100%,
+    0 calc(100% - 12px),
+    0 12px,
+    12px 0,
+    12.5px 1.2px,
+    1.2px 12.5px,
+    1.2px calc(100% - 12.5px),
+    12.5px calc(100% - 1.2px),
+    calc(100% - 12.5px) calc(100% - 1.2px),
+    calc(100% - 1.2px) calc(100% - 12.5px),
+    calc(100% - 1.2px) 12.5px,
+    calc(100% - 12.5px) 1.2px,
+    12.5px 1.2px
+  );
+  background: rgba(var(--gr-accent-rgb), 0.42);
+}
+
+.game-result-level-chip {
+  position: relative;
+  z-index: 3;
+  width: 112px;
+  min-height: 54px;
+  padding: 7px 10px 8px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f2f6f8;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.game-result-level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.game-result-level-name {
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.game-result-level-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: rgba(56, 240, 164, 0.2);
+  border: 1px solid rgba(76, 248, 178, 0.65);
+  color: #5effbe;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(56, 240, 164, 0.28);
+}
+
+.game-result-level-check svg {
+  width: 11px;
+  height: 11px;
+}
+
+.game-result-level-perfect {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, rgba(255, 213, 74, 0.24), rgba(255, 162, 36, 0.14));
+  border: 1px solid rgba(255, 216, 92, 0.62);
+  color: #ffe27a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px rgba(255, 200, 48, 0.28);
+}
+
+.game-result-level-lock {
+  width: 13px;
+  height: 13px;
+  color: rgba(255, 255, 255, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.game-result-level-lock svg {
+  width: 12px;
+  height: 12px;
+}
+
+.game-result-level-stars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.game-result-mini-star {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.game-result-mini-star--filled {
+  filter: drop-shadow(0 0 4px rgba(255, 206, 52, 0.55));
+}
+
+.game-result-level-chip:hover:not(:disabled),
+.game-result-level-chip--current {
+  border-color: var(--gr-accent);
+  background: rgba(var(--gr-accent-rgb), 0.16);
+  color: var(--gr-accent-bright);
+  box-shadow: 0 0 12px rgba(var(--gr-accent-rgb), 0.22);
+}
+
+.game-result-level-chip:disabled {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.28);
+  cursor: not-allowed;
+}
+
+@media (min-width: 960px) {
+  /* 车外与车内共用同一套底部信息栏样式。 */
+  .game-mode .game-hud-stats {
+    bottom: 20px;
+    background: rgba(9, 12, 16, .72);
+    border: 1px solid #ffffff24;
+    border-radius: 24px;
+    padding: 6px 18px;
+    gap: 22px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1120px) {
+  .game-mode .game-hud-stats { bottom: var(--game-hud-bottom); }
+  .game-mode[data-cockpit] .game-speed-meter {
+    /* 补偿 SVG 外框底部留白，让可见边缘与操控键对齐。 */
+    bottom: calc(var(--game-hud-bottom) - 5px);
+  }
+}
+
+.challenge-notice, .coast-skip {
+  position: absolute;
+  z-index: 1050;
+  color: #fff8ed;
+  background: rgb(19 21 25 / 88%);
+  border: 1px solid #fff3;
+  border-radius: 9px;
+  padding: 10px 17px;
+  font: 600 clamp(13px, 1vw, 16px)/1.45 system-ui, sans-serif;
+  box-shadow: 0 3px 16px #0002;
+}
+.challenge-notice {
+  left: 50%;
+  bottom: 13%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  border-left: 3px solid #ffae56;
+}
+.coast-skip { bottom: 5%; right: 4%; cursor: pointer; }
+.coast-skip:hover { color: #ffae56; }
+.deck-notice {
+  --signal: #ffb653;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  bottom: max(13%, 104px);
+  padding: 8px 15px;
+  color: white;
+  background: rgb(12 16 22 / 91%);
+  border-left-color: var(--signal);
+  white-space: normal;
+  text-wrap: balance;
+}
+.deck-notice[data-phase="warning"], .deck-notice[data-phase="passing"] { --signal: #ff866b; }
+.deck-notice[data-phase="safe"] { --signal: #67ebbc; }
+.deck-notice[data-phase="clear"] { --signal: #7ddaff; }
+.deck-notice__light {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px var(--signal);
+}
+.deck-notice__time {
+  color: var(--signal);
+  white-space: nowrap;
+  padding-right: 10px;
+  border-right: 1px solid #fff4;
+}
+.deck-notice__time strong {
+  display: inline-block;
+  min-width: 1ch;
+  margin-left: 6px;
+  font-size: 1.35em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  vertical-align: -0.06em;
+}
+@media (max-width: 1119px) {
+  .deck-notice { bottom: max(13%, 76px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deck-notice[data-phase="warning"] .deck-notice__light,
+  .deck-notice[data-phase="passing"] .deck-notice__light {
+    animation: deckSignal 0.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes deckSignal {
+  to { opacity: .35; }
+}
+
+/* 把行驶信息移到顶部，为双手操控留出底部空间。 */
+@media (max-width: 740px), (max-height: 540px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px) {
+  .game-mode {
+    --game-hud-top: calc(var(--safe-top, 0px) + 8px);
+    --hud-left: calc(var(--safe-left, 0px) + 10px);
+    --hud-right: calc(var(--safe-right, 0px) + 10px);
+    --hud-notice-offset: 52px;
+  }
+  .game-hud-heading {
+    top: var(--game-hud-top);
+    left: var(--hud-left);
+    transform: none;
+    height: 44px;
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .game-hud-level { font-size: 13px; gap: 3px; }
+  .game-mode .game-hud-stats {
+    top: var(--game-hud-top);
+    bottom: auto;
+    left: calc(var(--hud-left) + var(--hud-heading-space, 142px));
+    transform: none;
+    box-sizing: border-box;
+    height: 44px;
+    gap: var(--hud-stats-gap, 12px);
+    background: rgb(9 12 16 / 72%);
+    border: 1px solid #ffffff24;
+    border-radius: 24px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .game-hud-stat { gap: 5px; }
+  .game-hud-wallet-delta {
+    bottom: auto;
+    top: calc(100% + 4px);
+    font-size: 12px;
+    animation-name: hud-wallet-float-down;
+  }
+  .game-hud-stat-label { font-size: 0; gap: 0; }
+  .game-hud-difficulty { display: none; }
+  .game-hud-stars { gap: 1px; }
+  .game-hud-stars img { width: 13px; height: 13px; }
+  .challenge-notice {
+    top: calc(var(--game-hud-top) + var(--hud-notice-offset));
+    bottom: auto;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100% - var(--hud-left) - var(--hud-right));
+    white-space: normal;
+    text-wrap: balance;
+    padding: 6px 10px;
+    gap: 7px;
+  }
+  .coast-skip { right: var(--hud-right); bottom: calc(12px + var(--safe-bottom, 0px)); }
+
+  .game-result-overlay {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--game-hud-top) max(18px, var(--hud-right)) calc(18px + var(--safe-bottom, 0px)) max(18px, var(--hud-left));
+  }
+  .game-result-stack { flex: none; margin-block: auto; max-width: 100%; }
+  .game-result-overlay .game-result-body { padding: 20px 16px; }
+  .game-result-title { font-size: clamp(20px, 6vw, 26px); }
+  .game-result-hero-star { width: 26px; height: 26px; }
+  .game-result-subtitle { margin: 10px 0; padding: 6px 20px; }
+  .game-result-grid, .game-result-actions { gap: 8px; margin-top: 10px; }
+  .game-result-card { min-height: 64px; padding: 8px 6px 8px 11px; }
+  .game-result-card-label span,
+  .game-result-mask-icon, .game-result-svg-badge { display: none; }
+  .game-result-card-value { font-size: 19px; }
+  .game-result-card-value--text { font-size: 14px; letter-spacing: 0; }
+  .game-result-btn { padding: 0 6px; height: 44px; font-size: 14px; }
+  .game-result-levels { padding: 8px; gap: 6px; }
+  .game-result-level-chip { width: 92px; min-height: 46px; padding: 5px 7px; font-size: 12px; gap: 4px; }
+  .game-result-level-perfect { padding: 1.5px 4px; font-size: 9px; letter-spacing: 0.2px; }
+  .game-result-star-tag { font-size: 10px; }
+  .game-result-hero-stars { gap: clamp(6px, 3vw, 18px); }
+  .game-result-run-stars { display: flex; }
+  .game-result-run-stars svg { width: 28px; height: 24px; }
+  .game-result-star-goal { position: relative; }
+  .game-result-star-new { position: absolute; top: -4px; left: calc(50% + 9px); padding: 0 2px; font-size: 8px; }
+}
+
+@media (max-width: 740px) {
+  .game-mode { --hud-notice-offset: 92px; }
+  .game-mode .game-hud-stats {
+    top: calc(var(--game-hud-top) + 51px);
+    left: 50%;
+    transform: translateX(-50%);
+    height: 34px;
+  }
+}
+@media (max-width: 389px), (min-width: 741px) and (max-width: 800px) and (pointer: coarse) {
+  .game-mode { --hud-heading-space: 82px; }
+  .game-hud-heading { flex-direction: column; justify-content: center; gap: 0; line-height: 18px; }
+  .game-hud-level { font-size: 12px; line-height: 15px; }
+  .game-hud-divider { display: none; }
+}
+@media (max-width: 350px), (min-width: 540px) and (max-width: 800px) {
+  .game-mode { --hud-stats-gap: 7px; }
+}
+@media (min-width: 540px) and (max-width: 740px) and (orientation: landscape) {
+  .game-mode .game-hud-stats { left: var(--hud-left); transform: none; }
+  .challenge-notice {
+    top: calc(var(--game-hud-top) + 51px);
+    right: var(--hud-right);
+    left: auto;
+    transform: none;
+    max-width: calc(100% - var(--hud-left) - var(--hud-right) - 294px);
+  }
+}
+@media (max-height: 540px) and (min-width: 520px) and (max-width: 1100px) {
+  .game-result-overlay .game-result-body { padding: 14px 16px; }
+  .game-result-title { font-size: 21px; }
+  .game-result-hero-stars { margin-bottom: 3px; }
+  .game-result-hero-star { width: 20px; height: 20px; }
+  .game-result-subtitle { min-height: 28px; margin: 6px 0; padding-block: 4px; }
+  .game-result-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 6px; }
+  .game-result-card { min-height: 54px; padding-block: 5px; }
+  .game-result-stack:has(.game-result-levels) .game-result-grid { display: none; }
+}

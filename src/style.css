@@ -1,0 +1,236 @@
+* {
+  padding: 0;
+  margin: 0;
+}
+body {
+  width: 100vw;
+  height: 100vh;
+  background-color: rgb(0, 0, 0);
+  /* background-color: #dedede; */
+  /* 创建背景渐变颜色 */
+  background: linear-gradient(180deg, #435362 30%, #0e0e0e 100%);
+  overflow: hidden; /*  no scroll，禁用滚动条  */
+}
+body,
+div,
+dl,
+dt,
+dd,
+ul,
+ol,
+li,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+pre,
+form,
+fieldset,
+legend,
+input,
+textarea,
+button,
+p,
+blockquote,
+th,
+td {
+  margin: 0;
+  padding: 0;
+}
+li {
+  list-style-type: none;
+}
+a {
+  text-decoration: none;
+}
+img,
+input,
+button {
+  /* 清除默认图片的边框 */
+  border: none;
+  vertical-align: middle;
+}
+canvas {
+  display: block;
+  position: flex;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  /* 3d 画布往上移动一部分 */
+  /* transform: translateY(-100px);  */
+}
+button {
+  /* 清除默认button 的背景、边框、阴影*/
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  margin: 0;
+}
+/* 添加转场视频样式 */
+.guochang-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  background: black;
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+.fullscreen-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ==================== ControlButtonsGame 样式 ==================== */
+#Control_f_game {
+  position: fixed;
+  left: 110px;
+  bottom: 55px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.Control_s_game {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.controls-row {
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.wasd-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wasd-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.w-row {
+  margin-bottom: 0;
+}
+
+.game-key-wrapper {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 图层1：最外层 底层 */
+.layer-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 14px;
+  background: #101112;
+  transition: all 0.15s ease;
+  opacity: 0.2;
+}
+
+/* 图层2：边框 */
+.layer-border {
+  position: absolute;
+  inset: -0.5px;
+  border-radius: 10px;
+  /* background: linear-gradient(160deg, #97eb55 0%, rgba(0, 0, 0, 0) 30%); */
+  background: linear-gradient(160deg, #ff8629 0%, rgba(0, 0, 0, 0) 30%);
+}
+
+/* 图层3： */
+.layer-inner-shadow {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 11px;
+  background: conic-gradient(
+    from 180deg at 50% 50%,
+    #000 16.78654208779335deg,
+    #454545 43.896989822387695deg,
+    #000 74.83693599700928deg,
+    #000 123.46806764602661deg,
+    #595959 155.2453351020813deg,
+    #595959 212.3049759864807deg,
+    #000 277.0068955421448deg,
+    #535353 312.06064224243164deg,
+    #000 340.2401876449585deg
+  );
+
+  box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.8);
+}
+
+/* 图层4：主体 + 文字 */
+.layer-body {
+  position: absolute;
+  top: 4px;
+  right: 5.5px;
+  bottom: 7.5px;
+  left: 5.5px;
+  background: linear-gradient(270deg, #282828 0%, #4b4b4b 48.56%, #282828 100%);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0.4px -0.4px 0 0 rgba(214, 214, 214, 0.4);
+}
+
+.key-text {
+  font-family: "Segoe UI", sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: #ffffff;
+  text-shadow: 0 -2px 0 #000000;
+  /* 0 0 12px rgba(0, 255, 136, 0.8); */
+  transition: transform 0.1s ease;
+}
+
+/* 激活态（按下时） */
+.game-key-wrapper.active .layer-glow {
+  opacity: 0.3;
+}
+.game-key-wrapper.active .layer-border {
+  inset: -1px;
+  /* background: #70ff00;
+  box-shadow: 0 0 4px 0 #bcff87; */
+  background: #ff6a2f;
+  box-shadow: 0 0 4px 0 #ffbb3d;
+}
+.game-key-wrapper.active .layer-inner-shadow {
+  inset: 0.5px;
+  box-shadow: 0 0 0px 0 rgba(255, 255, 255, 0);
+}
+.game-key-wrapper.active .layer-body {
+  inset: 6.5px;
+  /* transform: translateY(2px); */
+}
+
+.game-key-wrapper.active .key-text {
+  /* color: #70ff00; */
+  color: #ffcc85;
+}
+
+/* 悬停效果 */
+.game-key-wrapper:hover .layer-glow {
+  opacity: 0.3;
+}

@@ -1,0 +1,151 @@
+{
+  "asset": "/models/parked-cars/passenger-pack.glb",
+  "units": "meters",
+  "forward": "+Z",
+  "origin": "centered XZ, bottom Y=0",
+  "models": [
+    {
+      "id": "compact",
+      "node": "compact",
+      "dimensions": {
+        "width": 1.8088,
+        "height": 1.4799,
+        "length": 3.6648
+      },
+      "triangles": 7257,
+      "materials": 4,
+      "sourceBody": "Compact Body",
+      "rearLightMedian": -1.628,
+      "flipped": true
+    },
+    {
+      "id": "coupe",
+      "node": "coupe",
+      "dimensions": {
+        "width": 2.1203,
+        "height": 1.4378,
+        "length": 4.7702
+      },
+      "triangles": 6022,
+      "materials": 4,
+      "sourceBody": "Coupe Body",
+      "rearLightMedian": -2.164,
+      "flipped": true
+    },
+    {
+      "id": "hatchback",
+      "node": "hatchback",
+      "dimensions": {
+        "width": 1.9595,
+        "height": 1.5216,
+        "length": 4.4515
+      },
+      "triangles": 6808,
+      "materials": 4,
+      "sourceBody": "Hatchback Body",
+      "rearLightMedian": -1.969,
+      "flipped": true
+    },
+    {
+      "id": "minivan",
+      "node": "minivan",
+      "dimensions": {
+        "width": 2.1024,
+        "height": 1.9837,
+        "length": 5.1865
+      },
+      "triangles": 7449,
+      "materials": 4,
+      "sourceBody": "minivan body",
+      "rearLightMedian": -2.255,
+      "flipped": true
+    },
+    {
+      "id": "offroad",
+      "node": "offroad",
+      "dimensions": {
+        "width": 2.2056,
+        "height": 1.7662,
+        "length": 4.4329
+      },
+      "triangles": 6502,
+      "materials": 4,
+      "sourceBody": "Offroad Body",
+      "rearLightMedian": -1.919,
+      "flipped": true
+    },
+    {
+      "id": "pickup",
+      "node": "pickup",
+      "dimensions": {
+        "width": 2.3266,
+        "height": 1.9102,
+        "length": 5.829
+      },
+      "triangles": 6918,
+      "materials": 4,
+      "sourceBody": "Pickup Body",
+      "rearLightMedian": -2.694,
+      "flipped": true
+    },
+    {
+      "id": "sedan",
+      "node": "sedan",
+      "dimensions": {
+        "width": 2.1847,
+        "height": 1.5103,
+        "length": 4.9051
+      },
+      "triangles": 7122,
+      "materials": 4,
+      "sourceBody": "Sedan Body",
+      "rearLightMedian": -2.278,
+      "flipped": true
+    },
+    {
+      "id": "sport",
+      "node": "sport",
+      "dimensions": {
+        "width": 1.9899,
+        "height": 1.1699,
+        "length": 4.4025
+      },
+      "triangles": 6268,
+      "materials": 4,
+      "sourceBody": "Sport body",
+      "rearLightMedian": -2.004,
+      "flipped": true
+    },
+    {
+      "id": "suv",
+      "node": "suv",
+      "dimensions": {
+        "width": 2.3266,
+        "height": 1.9504,
+        "length": 5.1889
+      },
+      "triangles": 7950,
+      "materials": 4,
+      "sourceBody": "SUV Body",
+      "rearLightMedian": -2.368,
+      "flipped": true
+    },
+    {
+      "id": "wagon",
+      "node": "wagon",
+      "dimensions": {
+        "width": 2.1942,
+        "height": 1.5529,
+        "length": 4.9317
+      },
+      "triangles": 6982,
+      "materials": 4,
+      "sourceBody": "Wagon Body",
+      "rearLightMedian": -2.243,
+      "flipped": true
+    }
+  ],
+  "fileBytes": 2129616,
+  "source": "User-supplied generic-passenger-car-pack/source/fab.fbx",
+  "license": "No license file was included with supplied folder; original source/license is not inferred."
+}

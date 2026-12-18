@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <base href="/" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>炼狱停车场 · 按 H 切换录制视图</title>
+  <style>
+    /* Keep the HUD mounted so the timer, keyboard bindings and game state are unchanged. */
+    #root.clean-take > .game-mode > :not(:first-child) {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    #root.clean-take > .game-mode > :not(:first-child) * { pointer-events: none !important; }
+    #root.clean-take > .game-mode, #root.clean-take > .game-mode * { cursor: none !important; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+  <script type="module">
+    const root = document.getElementById("root")
+    window.addEventListener("keydown", event => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.code !== "KeyH" || !root.querySelector(".game-mode > :first-child canvas")) return
+      if (event.target.matches("input,select,textarea,[contenteditable=true]")) return
+      root.classList.toggle("clean-take")
+    })
+    new MutationObserver(() => {
+      if (!root.firstElementChild?.classList.contains("game-mode")) root.classList.remove("clean-take")
+    }).observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:["class"]})
+  </script>
+</body>
+</html>

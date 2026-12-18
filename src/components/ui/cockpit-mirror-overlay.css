@@ -1,0 +1,53 @@
+.cockpit-mirrors {
+  --mirror-edge: clamp(14px, 2vw, 38px);
+  --mirror-width: clamp(120px, 12vw, 240px);
+  position: absolute;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+}
+
+.cockpit-mirror {
+  position: absolute;
+  top: 49%;
+  width: min(var(--mirror-width), 34vh);
+  transform: translateY(-50%);
+  border-radius: 1px;
+  box-shadow: 0 0 0 3px #211e1c, 0 0 0 4px #c5b8a6a3, 0 5px 15px #0008;
+}
+
+.cockpit-mirror--left { left: var(--mirror-edge); }
+.cockpit-mirror--right { right: var(--mirror-edge); }
+
+.cockpit-mirror__view { aspect-ratio: 5 / 3; }
+
+.cockpit-mirror__label {
+  position: absolute;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #1d1815d9;
+  color: #fff4e6;
+  font: 500 clamp(10px, .8vw, 13px)/1.5 "PingFang SC", "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+
+.cockpit-mirror--left .cockpit-mirror__label { left: 5px; }
+.cockpit-mirror--right .cockpit-mirror__label { right: 5px; }
+
+@media (max-width: 700px) {
+  .cockpit-mirrors {
+    --mirror-edge: 12px;
+    --mirror-width: clamp(74px, 22vw, 132px);
+  }
+}
+
+@media (max-width: 740px), (max-height: 540px) and (max-width: 1100px), (pointer: coarse) and (max-width: 1100px) {
+  .cockpit-mirror--left { left: var(--hud-left); }
+  .cockpit-mirror--right { right: var(--hud-right); }
+  .cockpit-mirror { width: min(24vw, 28dvh, 128px); }
+  .cockpit-mirror__label { display: none; }
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  .cockpit-mirror { top: 35%; }
+}

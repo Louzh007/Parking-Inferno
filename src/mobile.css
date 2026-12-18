@@ -1,0 +1,347 @@
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+html, body, #root {
+  height: 100%;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+#root canvas, #Control_f button, #Control_f_game button { touch-action: none; }
+[data-compact] {
+  --intro-fit: contain;
+  --edge: clamp(10px, 3.5vw, 32px);
+  --left: calc(var(--edge) + var(--safe-left));
+  --right: calc(var(--edge) + var(--safe-right));
+  --top: calc(10px + var(--safe-top));
+  --bottom: calc(clamp(12px, 3dvh, 32px) + var(--safe-bottom));
+  --key: clamp(50px, 15.4vw, 76px);
+  --key-height: clamp(54px, min(17vw, 16dvh), 78px);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+[data-compact] button { touch-action: manipulation; }
+
+/* Leave the space between the thumb zones open for dragging the 3D view. */
+.touch-drive {
+  position: absolute;
+  inset: auto var(--right) var(--bottom) var(--left);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 1000;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-left-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.touch-jump-btn {
+  pointer-events: auto;
+  touch-action: none;
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(16, 20, 28, 0.56);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.35);
+  color: rgba(244, 248, 255, 0.92);
+  font: 600 12px/1 "PingFang SC", sans-serif;
+  letter-spacing: 0.14em;
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.touch-jump-btn[aria-pressed="true"] {
+  transform: scale(0.95);
+  border-color: rgba(255, 196, 118, 0.85);
+  background: rgba(245, 132, 42, 0.72);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(255, 140, 56, 0.45);
+}
+
+/* 半透明轻写实旋转方向盘 */
+.touch-wheel {
+  --wheel-size: clamp(122px, min(33vw, 31dvh), 156px);
+  pointer-events: auto;
+  touch-action: none;
+  position: relative;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.42));
+  transition: filter 0.16s ease;
+}
+
+.touch-wheel--active {
+  filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.52))
+    drop-shadow(0 0 10px rgba(255, 152, 66, 0.24));
+}
+
+.touch-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.touch-wheel-rotor {
+  will-change: transform;
+}
+
+/* 右下控制集群：竖屏时档把叠放在踏板正上方（为底部居中码表留出安全间距），横屏时一字排开 */
+.touch-right-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+/* 半透明轻写实 D/R 机械挂档档把 */
+.touch-shifter {
+  pointer-events: auto;
+  touch-action: none;
+  position: relative;
+  width: 48px;
+  height: 78px;
+  padding: 5px 0;
+  box-sizing: border-box;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: linear-gradient(160deg, rgba(44, 50, 62, 0.56), rgba(14, 17, 24, 0.7));
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.38),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.touch-shifter--r {
+  border-color: rgba(255, 102, 86, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 180, 170, 0.24),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.4),
+    0 0 16px rgba(255, 76, 56, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.42);
+}
+
+.touch-shifter-label {
+  font: 800 12px/1 "DIN Alternate", "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+  transition: color 0.18s ease, text-shadow 0.18s ease;
+}
+
+.touch-shifter--d .touch-shifter-label.is-active {
+  color: #66f6be;
+  text-shadow: 0 0 8px rgba(72, 244, 178, 0.65);
+}
+
+.touch-shifter--r .touch-shifter-label.is-active {
+  color: #ff5e52;
+  text-shadow: 0 0 8px rgba(255, 86, 70, 0.72);
+}
+
+.touch-shifter-slot {
+  position: relative;
+  width: 24px;
+  height: 38px;
+  border-radius: 999px;
+  background: rgba(6, 8, 12, 0.66);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.touch-shifter-slot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(102, 246, 190, 0.45), rgba(255, 94, 82, 0.45));
+}
+
+.touch-shifter-knob {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 30px;
+  height: 18px;
+  border-radius: 7px;
+  transform: translate(-50%, 0);
+  background: linear-gradient(180deg, rgba(226, 234, 246, 0.88) 0%, rgba(128, 138, 154, 0.84) 55%, rgba(56, 63, 74, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.22, 1.12, 0.36, 1), border-color 0.18s ease;
+}
+
+.touch-shifter--r .touch-shifter-knob {
+  transform: translate(-50%, 16px);
+  border-color: rgba(255, 168, 154, 0.78);
+}
+
+.touch-shifter-knob-grip {
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(18, 22, 30, 0.62);
+  box-shadow: 0 3px 0 rgba(18, 22, 30, 0.42), 0 -3px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* 刹车与油门双踏板组 */
+.touch-pedals {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2.2vw, 12px);
+  pointer-events: none;
+}
+
+[data-compact] .touch-pedal {
+  pointer-events: auto;
+  touch-action: none;
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.44));
+  transform-origin: center bottom;
+  transition: transform 0.09s ease, filter 0.14s ease;
+}
+
+.touch-pedal--brake {
+  width: clamp(58px, 15.2vw, 72px);
+  height: clamp(66px, min(17.5vw, 18dvh), 82px);
+}
+
+.touch-pedal--gas {
+  width: clamp(54px, 14.2vw, 66px);
+  height: clamp(82px, min(22.5vw, 23dvh), 106px);
+}
+
+.touch-pedal-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.touch-pedal-caption {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 11px/1 "PingFang SC", sans-serif;
+  letter-spacing: 0.12em;
+  color: rgba(242, 247, 255, 0.88);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[data-compact] .touch-pedal[aria-pressed="true"] {
+  transform: perspective(260px) rotateX(14deg) scale(0.95);
+}
+
+[data-compact] .touch-pedal--brake[aria-pressed="true"] {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px rgba(255, 74, 74, 0.65));
+}
+
+[data-compact] .touch-pedal--brake[aria-pressed="true"] .touch-pedal-caption {
+  color: #ff9a9a;
+}
+
+[data-compact] .touch-pedal--gas[aria-pressed="true"] {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px rgba(255, 152, 58, 0.65));
+}
+
+[data-compact] .touch-right-cluster[data-gear="R"] .touch-pedal--gas[aria-pressed="true"] {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 14px rgba(255, 78, 62, 0.68));
+}
+
+[data-compact] .touch-pedal--gas[aria-pressed="true"] .touch-pedal-caption {
+  color: #ffd089;
+}
+
+[data-compact] .game-speed-meter {
+  left: 50%;
+  right: auto;
+  bottom: calc(var(--bottom) + 34px);
+  transform: translate(-50%, 50%);
+  width: clamp(72px, 20vw, 132px);
+  aspect-ratio: auto;
+  border-radius: 14px;
+  background: #101319ba;
+  border: 1px solid #ffffff30;
+}
+[data-compact] :is(.game-speed-glass-bg, .game-speed-frame-svg, .game-speed-bottom, .game-speed-gear-title, .game-speed-gear-strip) { display: none; }
+[data-compact] .game-speed-content { padding: 6px; }
+[data-compact] .game-speed-top { align-items: center; justify-content: center; gap: 6px; }
+[data-compact] .game-speed-gear-box { width: 22px; height: 22px; }
+[data-compact] .game-speed-gear-letter { font-size: 14px; }
+[data-compact] .game-speed-readout { flex-direction: column; align-items: center; padding: 0; gap: 2px; }
+[data-compact] .game-speed-value { font-size: 22px; }
+[data-compact] .game-speed-unit { font-size: 9px; }
+
+/* 紧凑布局：Logo、转场与车速表 */
+[data-compact] .app-logo {
+  left: var(--left) !important;
+  top: calc(var(--top) + 7px) !important;
+  gap: 10px !important;
+}
+[data-compact] .app-logo > span { font-size: 17px !important; }
+[data-compact] .fullscreen-video { object-fit: contain; }
+@media (orientation: landscape) {
+  [data-compact] { --key: clamp(50px, 9vw, 76px); }
+  [data-compact] .touch-wheel { --wheel-size: clamp(118px, min(20vw, 34dvh), 152px); }
+  [data-compact] .touch-right-cluster {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: clamp(10px, 1.8vw, 16px);
+  }
+  [data-compact] .touch-shifter { width: 48px; height: clamp(82px, 23dvh, 96px); }
+  [data-compact] .touch-shifter-slot { height: 44px; }
+  [data-compact] .touch-shifter--r .touch-shifter-knob { transform: translate(-50%, 22px); }
+  [data-compact] .touch-pedal--brake { width: clamp(60px, 8.6vw, 74px); height: clamp(68px, 19dvh, 84px); }
+  [data-compact] .touch-pedal--gas { width: clamp(54px, 7.6vw, 66px); height: clamp(84px, 24dvh, 106px); }
+  [data-compact] .app-logo { display: none; }
+  [data-compact] .game-speed-readout { flex-direction: row; align-items: baseline; }
+}
