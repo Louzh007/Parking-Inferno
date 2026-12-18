@@ -9,7 +9,7 @@ import {
   TAKEOFF, WAKE_X, WHALE_X, WHALE_Z,
 } from "../../../config/coastBreach";
 
-// A periodic slope field, shared by three differently scaled moving wave bands.
+// A periodic slope and height field shared by the swell and smaller wave bands.
 // The mip chain filters distant ripples instead of letting them sparkle on every frame.
 function waveField() {
   const side = 256;
@@ -33,6 +33,8 @@ function waveField() {
   const map=new THREE.DataTexture(bytes,side,side);
   map.wrapS=map.wrapT=THREE.RepeatWrapping;
   map.generateMipmaps=true;
+  // Preserve gaps between whitecaps at the parking camera's grazing angle.
+  map.anisotropy=4;
   map.minFilter=THREE.LinearMipmapLinearFilter;
   map.magFilter=THREE.LinearFilter;
   map.needsUpdate=true;
@@ -66,26 +68,40 @@ const fragment = /* glsl */ `
     return clamp((wash*.8+churn*.76)*(1.+chop),0.,1.)*fade*intensity;
   }
   void main(){
-    vec3 V=normalize(cameraPosition-point);
+    vec3 V=cameraPosition-point;
+    float dist=length(V);
+    V/=dist;
     vec2 p=point.xz;
     float coast=max(0.,-p.y-14.7);
+    // Long, wind-driven swells. Crossing waves break up the parallel ridges.
+    vec3 swell=texture2D(ripples,p*vec2(.018,.029)-vec2(.002,.022)*t).rgb-.5;
+    vec3 drift=texture2D(ripples,p*vec2(.008,.012)+vec2(.003,-.005)*t).rgb-.5;
     vec3 a=texture2D(ripples,p*vec2(.057,.089)-vec2(.013,.025)*t).rgb-.5;
     vec3 b=texture2D(ripples,p.yx*vec2(.26,.14)+vec2(-.045,.012)*t).rgb-.5;
     vec3 c=texture2D(ripples,p*vec2(.46,.79)+vec2(.021,-.071)*t).rgb-.5;
-    float crest=1.32*p.y - 1.24*t + sin(.52*p.x) + a.z;
-    vec2 slope=vec2(.0,.09*cos(crest))+.34*a.xy+.16*b.yx+.075*c.xy;
+    vec2 slope=swell.xy*vec2(.16,.32)+.12*drift.xy+.33*a.xy+.16*b.yx+.075*c.xy;
     vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
     vec3 R=reflect(-V,n);
     float facing=clamp(dot(n,V),0.,1.);
-    float fresnel=.085+.67*pow(1.-facing,4.);
+    float fresnel=.05+.47*pow(1.-facing,4.);
     vec3 reflection=mix(horizon, sky, smoothstep(.0,.7,abs(R.y)));
-    vec3 sea=mix(vec3(.047,.33,.32),vec3(.026,.125,.212),smoothstep(1.,14.,coast));
-    vec3 color=mix(sea*brightness*(.96+a.z*.55), reflection,fresnel);
+    vec3 sea=mix(vec3(.006,.35,.38),vec3(.005,.068,.202),smoothstep(2.,31.,coast+drift.z*15.));
+    vec3 color=mix(sea*brightness*(.96+swell.z*.72+a.z*.46), reflection,fresnel);
     // Gentle sun glints along the offshore crests, without another reflection pass.
-    float sparkle=smoothstep(.53,.78,a.z*.52+b.z*.95+c.z*.8+abs(n.x));
-    color+=key*sunPower*.42*sparkle*smoothstep(3.,12.,coast);
+    float sparkle=smoothstep(.47,.72,a.z*.52+b.z*.95+c.z*.8+abs(n.x)+.22*swell.z);
+    color+=key*sunPower*.65*sparkle*smoothstep(3.,12.,coast);
     float shine=max(0.,dot(R,sun));
     color+=key*sunPower*(pow(shine,35.)*.31+pow(shine,360.)*3.4);
+
+    // Only the tallest crests spill. Smaller ripples leave gaps in the foam.
+    float height=swell.z+.38*drift.z+.32*a.z;
+    float lace=.31*b.z+.24*c.z+.16*a.x;
+    float whitecap=smoothstep(.36,.57,height+lace)*smoothstep(1.,7.,coast);
+    whitecap*=1.-smoothstep(53.,105.,dist);
+    color+=vec3(.018,.14,.155)*brightness*smoothstep(.16,.49,height);
+    color=mix(color,vec3(1.42,1.65,1.74)*key*brightness,whitecap*min(1.,.86+lace));
+
+    float crest=1.32*p.y - 1.24*t + sin(.52*p.x) + a.z;
     float edge=1.-smoothstep(.1,1.0,coast+.63*a.z+.35*b.z);
     float breaker=smoothstep(.82,1.19,sin(crest)+.6*a.z+.49*b.z+.36*c.z);
     float foam=max(edge,breaker*(1.-smoothstep(1.,8.,coast)));
@@ -115,7 +131,7 @@ const fragment = /* glsl */ `
       foam=max(foam,wake(local-vec2(centres.w,0.),breach-events.w,.55,chop));
     }
     color=mix(color,vec3(.9,.98,1.)*brightness,foam*.85);
-    float mist=smoothstep(10.,reach*1.55,distance(cameraPosition,point));
+    float mist=smoothstep(10.,reach*1.55,dist);
     gl_FragColor=vec4(mix(color,haze,mist*.85),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
